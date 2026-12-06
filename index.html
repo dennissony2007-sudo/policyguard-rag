@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolicyGuard | Legal Redline & Risk Inspector</title>
+  <!-- Browser Tab Favicon (SVG Shield Emblem) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M16 6L24 9.5V15.5C24 20.8 20.6 25.4 16 27C11.4 25.4 8 20.8 8 15.5V9.5L16 6Z' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16.2L15 18.7L20 13.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #F8FAFC;
+      color: #0F172A;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    header {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1E293B;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand span {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #94A3B8;
+    }
+
+    #error-banner {
+      display: none;
+      background: #FEF2F2;
+      color: #991B1B;
+      border-bottom: 1px solid #FECACA;
+      padding: 8px 24px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 260px 1.25fr 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      background: #FFFFFF;
+      border-right: 1px solid #E2E8F0;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-label {
+      font-family: "Outfit", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    select, input[type="text"] {
+      font-family: "Inter", sans-serif;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      outline: none;
+      width: 100%;
+    }
+    select:focus, input[type="text"]:focus { border-color: #2563EB; }
+    .btn {
+      font-family: "Inter", sans-serif;
+      background: #2563EB;
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover:not(:disabled) { background: #1D4ED8; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #F1F5F9;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #E2E8F0; }
+    .btn-recording {
+      background: #DC2626 !important;
+      color: #FFFFFF !important;
+      border-color: #DC2626 !important;
+    }
+    .divider {
+      height: 1px;
+      background: #E2E8F0;
+      margin: 2px 0;
+    }
+
+    .left-pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+    .pane-toolbar {
+      padding: 12px 20px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Outfit", sans-serif;
+      font-size: 0.84rem;
+      color: #334155;
+      font-weight: 600;
+    }
+    #doc-meta {
+      font-family: "Fira Code", monospace;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #64748B;
+    }
+    #input-panel {
+      padding: 20px;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    .dropzone {
+      border: 1.5px dashed #94A3B8;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: #2563EB;
+      background: #EFF6FF;
+    }
+    .dropzone-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      color: #2563EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+      transition: background 0.18s ease;
+    }
+    .dropzone:hover .dropzone-icon, .dropzone.dragover .dropzone-icon {
+      background: #DBEAFE;
+    }
+    .dropzone-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #0F172A;
+    }
+    .dropzone-title span {
+      color: #2563EB;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .dropzone-sub {
+      font-size: 0.76rem;
+      color: #64748B;
+    }
+    .file-pill {
+      display: none;
+      margin-top: 6px;
+      font-family: "Fira Code", monospace;
+      background: #DBEAFE;
+      color: #1E40AF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
+      color: #94A3B8;
+      font-family: "Fira Code", monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .or-divider::before, .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #E2E8F0;
+    }
+
+    #input-panel textarea {
+      width: 100%;
+      height: 130px;
+      padding: 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      resize: vertical;
+      margin-bottom: 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    #input-panel textarea:focus {
+      border-color: #2563EB;
+    }
+    #doc-clauses {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px;
+    }
+    .empty-state {
+      color: #64748B;
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .clause-card {
+      padding: 16px 18px;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      background: #FFFFFF;
+      transition: all 0.2s;
+    }
+    .clause-card.flagged {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      border-left: 4px solid #DC2626;
+    }
+    .clause-card.cited {
+      background: #FFFBEB;
+      border-color: #FDE68A;
+      border-left: 4px solid #D97706;
+    }
+    .clause-header {
+      font-family: "Outfit", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.01em;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      font-family: "Fira Code", monospace;
+      font-size: 0.67rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-red { background: #FEE2E2; color: #B91C1C; }
+    .badge-amber { background: #FEF3C7; color: #B45309; }
+    .clause-body {
+      font-family: "Inter", sans-serif;
+      font-size: 0.87rem;
+      color: #334155;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .right-pane {
+      display: flex;
+      flex-direction: column;
+      background: #F8FAFC;
+      overflow: hidden;
+    }
+    .audit-panel {
+      padding: 18px 20px;
+      border-bottom: 1px solid #E2E8F0;
+      overflow-y: auto;
+      max-height: 48%;
+    }
+    .score-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .score-label {
+      font-family: "Outfit", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .score-value {
+      font-family: "Fira Code", monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill { height: 100%; width: 0%; background: #64748B; transition: width 0.4s ease; }
+    .score-summary { font-size: 0.84rem; color: #475569; line-height: 1.5; }
+    .finding-item {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .finding-title {
+      font-family: "Outfit", sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: #0F172A;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .finding-pts {
+      font-family: "Fira Code", monospace;
+      font-size: 0.74rem;
+      color: #B91C1C;
+    }
+
+    .chat-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      overflow: hidden;
+    }
+    .quick-chips { display: flex; gap: 8px; margin-bottom: 10px; }
+    .chip {
+      font-family: "Inter", sans-serif;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+    }
+    .chip:hover { background: #F1F5F9; }
+    #chat-messages {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 14px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .msg { margin-bottom: 12px; font-size: 0.85rem; line-height: 1.55; }
+    .msg-user { color: #0F172A; font-weight: 600; }
+    .msg-ai { color: #334155; background: #F8FAFC; padding: 10px 12px; border-radius: 6px; border: 1px solid #E2E8F0; margin-top: 4px; white-space: pre-wrap; }
+    .msg-cite {
+      font-family: "Fira Code", monospace;
+      font-size: 0.72rem;
+      color: #64748B;
+      margin-top: 4px;
+    }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input {
+      flex: 1;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+    }
+    .chat-input-row .btn { width: auto; padding: 9px 14px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>PolicyGuard</h1>
+        <span>Legal Redline &amp; Consumer Risk Inspector</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="error-banner"></div>
+
+  <main>
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <span class="sidebar-label">Document Source</span>
+        <button class="btn btn-secondary" onclick="toggleInputPanel()">Load / Change Policy</button>
+        <div id="sidebar-meta" style="font-family: 'Fira Code', monospace; font-size: 0.73rem; color: #64748B; margin-top: 2px;">No document loaded</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <label class="sidebar-label" for="lang-select">Target Language</label>
+        <select id="lang-select" onchange="onLangChange()">
+          <option value="English">English</option>
+          <option value="Hindi">Hindi</option>
+          <option value="Spanish">Spanish</option>
+          <option value="French">French</option>
+          <option value="German">German</option>
+          <option value="Japanese">Japanese</option>
+          <option value="Arabic">Arabic</option>
+          <option value="Other">Other...</option>
+        </select>
+        <input type="text" id="custom-lang" placeholder="Enter language..." style="display:none;" />
+        <button class="btn btn-secondary" id="translate-btn" onclick="translateDocument()" disabled>Translate Document</button>
+        <button class="btn btn-secondary" id="toggle-orig-btn" onclick="toggleOriginalView()" style="display:none;">Show Original</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-section">
+        <span class="sidebar-label">Risk Analysis</span>
+        <button class="btn" id="audit-btn" onclick="runAudit()" disabled>Run Risk Audit</button>
+        <button class="btn btn-secondary" onclick="clearDocument()">Reset All</button>
+      </div>
+    </aside>
+
+    <section class="left-pane">
+      <div class="pane-toolbar">
+        <span>Document Viewer</span>
+        <span id="doc-meta">Waiting for input</span>
+      </div>
+
+      <div id="input-panel">
+        <label class="dropzone" id="dropzone" for="file-input">
+          <div class="dropzone-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="dropzone-title"><span>Click to upload</span> or drag and drop a file</div>
+          <div class="dropzone-sub">Supports PDF, Text, Images (PNG/JPG/WEBP), and Audio (MP3/WAV)</div>
+          <div class="file-pill" id="file-pill"></div>
+          <input type="file" id="file-input" accept=".txt,.pdf,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.ogg,.webm" onchange="handleFileUpload(event)" style="display:none;" />
+        </label>
+
+        <div class="or-divider">Or paste or dictate text</div>
+
+        <textarea id="policy-textarea" placeholder="Paste any Terms of Service or Privacy Policy text here (or use Voice Input)..."></textarea>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" style="width:auto;" onclick="applyPastedPolicy()">Index Policy Text</button>
+          <button class="btn btn-secondary" id="policy-mic-btn" style="width:auto;" onclick="toggleVoice('policy')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span>Voice Input</span>
+          </button>
+          <button class="btn btn-secondary" style="width:auto;" onclick="clearDocument()">Clear</button>
+        </div>
+      </div>
+
+      <div id="doc-clauses">
+        <div class="empty-state">Upload a PDF, image screenshot, audio clip, or paste policy text above to index clauses.</div>
+      </div>
+    </section>
+
+    <section class="right-pane">
+      <div class="audit-panel">
+        <div class="score-card">
+          <div class="score-top">
+            <span class="score-label">Consumer Risk Score</span>
+            <span class="score-value" id="score-text">-- / 100</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="score-bar"></div>
+          </div>
+          <div class="score-summary" id="score-summary">
+            Load a policy document, then click <b>Run Risk Audit</b> in the left sidebar to evaluate it against the 100-point rubric.
+          </div>
+        </div>
+        <div id="findings-list"></div>
+      </div>
+
+      <div class="chat-panel">
+        <div style="font-family:'Outfit',sans-serif; font-size:0.78rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">Contract Assistant</div>
+        <div class="quick-chips">
+          <button class="chip" onclick="askPreset('Can they sell or share my personal data?')">Data sharing?</button>
+          <button class="chip" onclick="askPreset('Can I get a refund if I cancel?')">Refund policy?</button>
+          <button class="chip" onclick="askPreset('Can I take them to court or join a class action?')">Arbitration?</button>
+        </div>
+        <div id="chat-messages">
+          <div style="color:#94A3B8; font-size:0.83rem;">Load a policy document and ask any question below (by text or voice).</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="question-input" placeholder="Ask about this policy in any language..." onkeydown="if(event.key==='Enter') sendQuestion()" />
+          <button class="btn btn-secondary" id="ask-mic-btn" onclick="toggleVoice('ask')" title="Ask by voice" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button class="btn" id="ask-btn" onclick="sendQuestion()" disabled>Ask</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentText = "";
+    let originalSections = [];
+    let translatedSections = null;
+    let showingTranslated = false;
+    let translatedLangLabel = "";
+    let detectedLang = "English";
+    let flaggedIds = new Set();
+    let citedId = null;
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        processFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function showError(msg) {
+      const b = document.getElementById("error-banner");
+      if (!msg) { b.style.display = "none"; return; }
+      b.textContent = msg;
+      b.style.display = "block";
+    }
+
+    function getOutputLanguage() {
+      const sel = document.getElementById("lang-select").value;
+      if (sel === "Other") {
+        return document.getElementById("custom-lang").value.trim();
+      }
+      return sel;
+    }
+
+    function onLangChange() {
+      const sel = document.getElementById("lang-select").value;
+      document.getElementById("custom-lang").style.display = (sel === "Other") ? "block" : "none";
+      showError("");
+    }
+
+    function toggleInputPanel() {
+      const p = document.getElementById("input-panel");
+      p.style.display = (p.style.display === "none") ? "block" : "none";
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function toggleVoice(target) {
+      showError("");
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError("Voice recording is not supported in this browser.");
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        const btn = document.getElementById(target === "policy" ? "policy-mic-btn" : "ask-mic-btn");
+        const originalHtml = btn.innerHTML;
+        btn.classList.add("btn-recording");
+        if (target === "policy") btn.querySelector("span").textContent = "Stop Recording";
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          btn.classList.remove("btn-recording");
+          btn.innerHTML = originalHtml;
+
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onload = async function(ev) {
+            const b64 = ev.target.result.split(",")[1];
+            if (target === "policy") {
+              document.getElementById("doc-meta").textContent = "Transcribing voice...";
+            } else {
+              document.getElementById("question-input").placeholder = "Transcribing voice...";
+            }
+
+            const res = await fetch("/api/transcribe", {
+              method: "POST",
+              headers: {"Content-Type": "application/json"},
+              body: JSON.stringify({ filename: "recording.webm", data: b64 })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showError(data.error || "Voice transcription failed.");
+              return;
+            }
+            if (target === "policy") {
+              const ta = document.getElementById("policy-textarea");
+              ta.value = (ta.value ? ta.value + "\n\n" : "") + data.text;
+              document.getElementById("doc-meta").textContent = "Voice transcribed";
+            } else {
+              const qi = document.getElementById("question-input");
+              qi.placeholder = "Ask about this policy in any language...";
+              qi.value = data.text;
+              if (data.text) sendQuestion();
+            }
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+      } catch (err) {
+        showError("Microphone permission denied or unavailable.");
+      }
+    }
+
+    function renderClauses() {
+      const container = document.getElementById("doc-clauses");
+      container.innerHTML = "";
+      const activeList = (showingTranslated && translatedSections) ? translatedSections : originalSections;
+
+      if (!activeList.length) {
+        container.innerHTML = '<div class="empty-state">Upload a PDF, image screenshot, audio clip, or paste policy text above to index clauses.</div>';
+        return;
+      }
+      activeList.forEach(sec => {
+        const div = document.createElement("div");
+        div.id = "clause-" + sec.id;
+        let cls = "clause-card";
+        let badge = "";
+        if (citedId === sec.id) {
+          cls += " cited";
+          badge = '<span class="badge badge-amber">Active Citation</span>';
+        } else if (flaggedIds.has(sec.id)) {
+          cls += " flagged";
+          badge = '<span class="badge badge-red">Flagged Clause</span>';
+        }
+        div.className = cls;
+        div.innerHTML = `
+          <div class="clause-header">
+            <span>${escapeHtml(sec.header)}</span>
+            ${badge}
+          </div>
+          <div class="clause-body">${escapeHtml(sec.body)}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function setDocumentLoaded(data) {
+      currentText = data.text;
+      originalSections = data.sections;
+      translatedSections = null;
+      showingTranslated = false;
+      detectedLang = data.language;
+      flaggedIds.clear();
+      citedId = null;
+      const metaText = `${originalSections.length} clauses | ${detectedLang}`;
+      document.getElementById("doc-meta").textContent = metaText;
+      document.getElementById("sidebar-meta").textContent = metaText;
+      document.getElementById("input-panel").style.display = "none";
+      document.getElementById("audit-btn").disabled = false;
+      document.getElementById("translate-btn").disabled = false;
+      document.getElementById("toggle-orig-btn").style.display = "none";
+      document.getElementById("ask-btn").disabled = false;
+      document.getElementById("ask-mic-btn").disabled = false;
+      renderClauses();
+    }
+
+    function clearDocument() {
+      currentText = "";
+      originalSections = [];
+      translatedSections = null;
+      showingTranslated = false;
+      flaggedIds.clear();
+      citedId = null;
+      document.getElementById("policy-textarea").value = "";
+      document.getElementById("file-input").value = "";
+      const pill = document.getElementById("file-pill");
+      pill.style.display = "none";
+      pill.textContent = "";
+      document.getElementById("doc-meta").textContent = "Waiting for input";
+      document.getElementById("sidebar-meta").textContent = "No document loaded";
+      document.getElementById("input-panel").style.display = "block";
+      document.getElementById("audit-btn").disabled = true;
+      document.getElementById("translate-btn").disabled = true;
+      document.getElementById("toggle-orig-btn").style.display = "none";
+      document.getElementById("ask-btn").disabled = true;
+      document.getElementById("ask-mic-btn").disabled = true;
+      document.getElementById("score-text").textContent = "-- / 100";
+      document.getElementById("score-bar").style.width = "0%";
+      document.getElementById("score-summary").innerHTML = "Load a policy document, then click <b>Run Risk Audit</b> in the left sidebar to evaluate it against the 100-point rubric.";
+      document.getElementById("findings-list").innerHTML = "";
+      renderClauses();
+    }
+
+    async function translateDocument() {
+      if (!originalSections.length) return;
+      showError("");
+      const targetLang = getOutputLanguage();
+      const btn = document.getElementById("translate-btn");
+      btn.textContent = "Translating...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ sections: originalSections, target_language: targetLang })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Translation failed.");
+          return;
+        }
+        translatedSections = data.sections;
+        translatedLangLabel = data.language;
+        showingTranslated = true;
+
+        const toggleBtn = document.getElementById("toggle-orig-btn");
+        toggleBtn.style.display = "inline-flex";
+        toggleBtn.textContent = `Show Original (${detectedLang})`;
+        document.getElementById("doc-meta").textContent = `${originalSections.length} clauses | Translated: ${translatedLangLabel}`;
+        renderClauses();
+      } finally {
+        btn.textContent = "Translate Document";
+        btn.disabled = false;
+      }
+    }
+
+    function toggleOriginalView() {
+      if (!translatedSections) return;
+      showingTranslated = !showingTranslated;
+      const toggleBtn = document.getElementById("toggle-orig-btn");
+      if (showingTranslated) {
+        toggleBtn.textContent = `Show Original (${detectedLang})`;
+        document.getElementById("doc-meta").textContent = `${originalSections.length} clauses | Translated: ${translatedLangLabel}`;
+      } else {
+        toggleBtn.textContent = `Show Translated (${translatedLangLabel})`;
+        document.getElementById("doc-meta").textContent = `${originalSections.length} clauses | ${detectedLang}`;
+      }
+      renderClauses();
+    }
+
+    async function applyPastedPolicy() {
+      const txt = document.getElementById("policy-textarea").value.trim();
+      if (!txt) {
+        showError("Please paste or dictate policy text first.");
+        return;
+      }
+      showError("");
+      document.getElementById("doc-meta").textContent = "Indexing policy...";
+      const res = await fetch("/api/index", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: txt})
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Failed to index text.");
+        return;
+      }
+      setDocumentLoaded(data);
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (file) processFile(file);
+    }
+
+    function processFile(file) {
+      showError("");
+      const pill = document.getElementById("file-pill");
+      pill.textContent = file.name;
+      pill.style.display = "inline-block";
+      document.getElementById("doc-meta").textContent = `Processing ${file.name}...`;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64Data = e.target.result.split(",")[1];
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({filename: file.name, data: base64Data})
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "File upload failed.");
+          document.getElementById("doc-meta").textContent = "Waiting for input";
+          return;
+        }
+        setDocumentLoaded(data);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function runAudit() {
+      if (!currentText) return;
+      showError("");
+      const outLang = getOutputLanguage();
+      const btn = document.getElementById("audit-btn");
+      btn.textContent = "Auditing...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch("/api/audit", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            text: currentText,
+            doc_language: detectedLang,
+            output_language: outLang
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Audit failed.");
+          return;
+        }
+        flaggedIds = new Set(data.flagged_ids || []);
+        renderClauses();
+
+        const color = data.score < 25 ? "#16A34A" : (data.score < 50 ? "#D97706" : "#DC2626");
+        document.getElementById("score-text").innerHTML = `${data.score}<span style="font-size:0.85rem;color:#64748B;">/100</span> &middot; <span style="font-family:'Outfit',sans-serif;color:${color};font-size:0.95rem;">${escapeHtml(data.verdict)}</span>`;
+        const bar = document.getElementById("score-bar");
+        bar.style.width = data.score + "%";
+        bar.style.background = color;
+        document.getElementById("score-summary").textContent = data.summary;
+
+        const list = document.getElementById("findings-list");
+        list.innerHTML = "";
+        (data.findings || []).forEach(f => {
+          const item = document.createElement("div");
+          item.className = "finding-item";
+          item.innerHTML = `
+            <div class="finding-title">
+              <span>${escapeHtml(f.category)}</span>
+              <span class="finding-pts">+${f.points} pts (${f.level})</span>
+            </div>
+            <div style="color:#475569;">${escapeHtml(f.reason)}</div>
+          `;
+          list.appendChild(item);
+        });
+      } finally {
+        btn.textContent = "Run Risk Audit";
+        btn.disabled = false;
+      }
+    }
+
+    function askPreset(q) {
+      if (!currentText) {
+        showError("Please upload or paste a policy document first.");
+        return;
+      }
+      document.getElementById("question-input").value = q;
+      sendQuestion();
+    }
+
+    async function sendQuestion() {
+      if (!currentText) {
+        showError("Please upload or paste a policy document first.");
+        return;
+      }
+      const input = document.getElementById("question-input");
+      const q = input.value.trim();
+      if (!q) return;
+      showError("");
+      input.value = "";
+
+      const box = document.getElementById("chat-messages");
+      if (box.children.length === 1 && box.children[0].textContent.includes("Load a policy document")) {
+        box.innerHTML = "";
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg";
+      wrapper.innerHTML = `<div class="msg-user">You: ${escapeHtml(q)}</div><div class="msg-ai">Searching clauses...</div>`;
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          text: currentText,
+          question: q,
+          doc_language: detectedLang,
+          output_language: getOutputLanguage()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(data.error || "Error answering question.");
+        wrapper.remove();
+        return;
+      }
+
+      citedId = data.clause_id;
+      renderClauses();
+      const targetEl = document.getElementById("clause-" + citedId);
+      if (targetEl) targetEl.scrollIntoView({behavior: "smooth", block: "center"});
+
+      wrapper.innerHTML = `
+        <div class="msg-user">You: ${escapeHtml(q)}</div>
+        <div class="msg-ai">${escapeHtml(data.answer)}</div>
+        <div class="msg-cite">Cited: ${escapeHtml(data.clause_header)} (Match: ${data.score})</div>
+      `;
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>
